@@ -4,26 +4,28 @@ RelayForge is a backend-focused portfolio project written in Go. It accepts JSON
 
 ## Architecture
 
-```mermaid
+
 flowchart LR
-  C[API client / dashboard] --> A[REST API: validation and authentication]
-  A --> Q[Persistent queue: atomic snapshots]
-  Q --> W[Concurrent worker pool]
-  W --> H[HTTP webhook receiver]
-  H --> W
-  W -->|2xx| D[Delivered]
-  W -->|Transient failure| R[Backoff and jitter]
-  R --> Q
-  W -->|Permanent or exhausted| F[Dead-letter state]
-  F -->|Manual replay| Q
-  A --> M[Metrics and job inspection]
-```
+    C[API Client / Dashboard] --> A[Go REST API]
+    A --> Q[(Persistent Job Queue)]
+    Q --> W[Concurrent Worker Pool]
+    W --> H[Webhook Receiver]
+
+    H -->|Success: 2xx| D[Delivered]
+    H -->|Temporary Failure| R[Retry: Backoff + Jitter]
+    R --> Q
+    H -->|Permanent Failure / Max Retries| F[Dead Letter Queue]
+
+    F -->|Manual Replay| Q
+
+    A --> M[Job Status & Metrics]
+    M --> C
 
 ### Features
 - Asynchronous dispatch with bounded concurrency and queue capacity.
 - Persistent job state, atomic snapshot replacement, startup recovery of interrupted deliveries, and mutex-protected claims.
 - Idempotency keys: same target and compact JSON bytes return the existing event; different payload/target returns HTTP 409. JSON object key order is significant.
-- Retryable network errors, HTTP 408/425/429 and 5xx; bounded exponential backoff with equal jitter. Other non-2xx responses are dead-lettered without retries. Retry-After is not implemented.
+- Retryable network errors, HTTP 408/425/429 and 5xx; bounded exponential backoff with equal jitter. Other non-2xx responses are dead-lettered without retries.
 - HMAC-SHA256 webhook signing, timestamp and stable event ID headers, request timeout, no redirect following, configured destination allowlist (no caller-supplied URL).
 - Dead-letter inspection and replay; total attempts preserved across replays.
 - Bearer-protected API, input size limits, structured JSON logs, metrics, health check, pagination and status filters.
