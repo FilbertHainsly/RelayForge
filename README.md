@@ -107,27 +107,3 @@ go test -race ./...
 go vet ./...
 go build -o relayforge ./cmd/relayforge
 ```
-
-On Windows use `-o relayforge.exe`. CI runs these checks on GitHub Actions. Tests cover concurrent claims, duplicate requests, persistence failures, recovery, replay, backoff, signed deliveries, retries, redirect prevention, and HTTP API validation. Docker is optional:
-
-```sh
-docker compose up --build
-```
-
-Compose binds the published port to loopback and persists data in a named volume. Docker execution has not been verified in the development environment.
-
-## Repository structure
-
-```
-cmd/relayforge/          application bootstrap and configuration
-internal/queue/          job state machine and persistent storage
-internal/delivery/       workers, retry policies, HTTP signing
-internal/httpapi/        REST handlers and embedded dashboard
-.github/workflows/       continuous integration
-Dockerfile               reproducible container build
-compose.yaml             local container demo
-```
-
-## Portfolio summary
-
-A reliability-oriented Go webhook service with asynchronous workers, persistent queues, idempotent ingestion, signed HTTP delivery, exponential backoff, dead-letter replay and a minimal operations dashboard. The repository demonstrates backend concurrency, failure handling, REST API design, persistence trade-offs and automated testing.
