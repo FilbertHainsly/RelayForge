@@ -4,7 +4,7 @@ RelayForge is a backend-focused portfolio project written in Go. It accepts JSON
 
 ## Architecture
 
-"<img width="3010" height="678" alt="RelayForge" src="https://github.com/user-attachments/assets/93916a2c-bac0-4834-a99e-015032d4ca1c" />"
+<img width="3010" height="678" alt="RelayForge" src="https://github.com/user-attachments/assets/93916a2c-bac0-4834-a99e-015032d4ca1c" />
 
 
 ### Features
